@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "company-os/mcp-registry.schema.json",
+  "title": "MCP Registry v1.0",
+  "description": "Single source of truth for tool access. Runtime-native configs (.mcp.json etc.) are GENERATED from this file by bootstrap and never hand-edited.",
+  "type": "object",
+  "required": ["version", "servers"],
+  "properties": {
+    "version": { "type": "string" },
+    "servers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "transport", "auth", "tools"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "transport": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "type": { "enum": ["stdio", "http", "sse"] },
+              "command": { "type": "string" },
+              "url": { "type": "string", "format": "uri" }
+            }
+          },
+          "auth": {
+            "type": "object",
+            "required": ["method", "secret_ref"],
+            "properties": {
+              "method": { "enum": ["env", "oauth", "none"] },
+              "secret_ref": {
+                "type": "string",
+                "description": "Doppler/Infisical reference, e.g. doppler://gtm/prod/HUBSPOT_TOKEN. Raw tokens are forbidden anywhere in any repo."
+              }
+            }
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["pattern", "tier"],
+              "properties": {
+                "pattern": {
+                  "type": "string",
+                  "description": "Tool name or glob, e.g. 'contacts.*'"
+                },
+                "tier": { "enum": ["read", "write", "irreversible"] },
+                "approval": {
+                  "type": "string",
+                  "description": "Required for irreversible: approval queue channel"
+                }
+              }
+            }
+          },
+          "used_by_skills": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "properties": {
+        "unlisted_tool_tier": {
+          "const": "irreversible",
+          "description": "Any tool not matching a pattern is treated as irreversible. Fail closed."
+        }
+      }
+    }
+  }
+}

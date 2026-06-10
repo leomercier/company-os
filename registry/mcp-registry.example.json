@@ -1,0 +1,39 @@
+{
+  "version": "1.0.0",
+  "servers": [
+    {
+      "name": "hubspot",
+      "transport": { "type": "http", "url": "https://mcp.hubspot.example/mcp" },
+      "auth": { "method": "env", "secret_ref": "doppler://gtm/prod/HUBSPOT_TOKEN" },
+      "tools": [
+        { "pattern": "contacts.*", "tier": "read" },
+        { "pattern": "companies.*", "tier": "read" },
+        { "pattern": "deals.update", "tier": "write" },
+        { "pattern": "sequences.enroll", "tier": "irreversible", "approval": "outbound-approvals" }
+      ],
+      "used_by_skills": ["outbound-sequence-draft", "account-research"]
+    },
+    {
+      "name": "instantly",
+      "transport": { "type": "http", "url": "https://mcp.instantly.example/mcp" },
+      "auth": { "method": "env", "secret_ref": "doppler://gtm/prod/INSTANTLY_KEY" },
+      "tools": [
+        { "pattern": "campaigns.read*", "tier": "read" },
+        { "pattern": "campaigns.create_draft", "tier": "write" },
+        { "pattern": "campaigns.launch", "tier": "irreversible", "approval": "outbound-approvals" },
+        { "pattern": "emails.send", "tier": "irreversible", "approval": "outbound-approvals" }
+      ],
+      "used_by_skills": ["outbound-sequence-draft"]
+    },
+    {
+      "name": "corrections-store",
+      "transport": { "type": "stdio", "command": "bun src/servers/corrections.ts" },
+      "auth": { "method": "env", "secret_ref": "doppler://gtm/prod/SUPABASE_SERVICE" },
+      "tools": [
+        { "pattern": "query", "tier": "read" },
+        { "pattern": "library.search", "tier": "read" }
+      ],
+      "used_by_skills": ["*"]
+    }
+  ]
+}
