@@ -18,6 +18,27 @@ bun os bootstrap --client acme
  safeguards: loaded. Irreversible tools route to approval queue.
 ```
 
+## Quickstart
+
+One command sets up everything — Bun, the framework, a fresh instance repo,
+and the `company-os` launcher:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/leomercier/company-os/main/install.sh | bash
+```
+
+Then kick off an agent session inside your instance:
+
+```bash
+company-os --agent claude        # bootstrap + launch Claude Code, oriented
+company-os conformance --quick   # or call any framework CLI command directly
+```
+
+By default the instance lives at `~/company-os`; pass a path
+(`… | bash -s -- ~/work/my-instance`) or set `COMPANY_OS_DIR` to change it.
+The launcher finds your instance via `COMPANY_OS_HOME`, the nearest ancestor
+containing `.framework-version`, or the path recorded at install time.
+
 ## Why
 
 Service businesses don't scale because expertise lives in heads and
